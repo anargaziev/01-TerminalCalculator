@@ -2,60 +2,60 @@ import math
 import streamlit as st
 
 
-def guzel_goster(sayi):
-    sayi = round(sayi, 4)
-    if sayi.is_integer():
-        return int(sayi)
-    return sayi
+def format_number(number):
+    number = round(number, 4)
+    if number.is_integer():
+        return int(number)
+    return number
 
 
-def hesapla(sayi1, sayi2, islem):
-    if islem == "+":
-        return sayi1 + sayi2, None
-    elif islem == "-":
-        return sayi1 - sayi2, None
-    elif islem == "*":
-        return sayi1 * sayi2, None
-    elif islem in ["/", "%", "//"]:
-        if sayi2 == 0:
-            return None, "Sıfıra bölünemez!"
-        if islem == "/":
-            return sayi1 / sayi2, None
-        if islem == "%":
-            return sayi1 % sayi2, None
-        return sayi1 // sayi2, None
-    elif islem == "**":
-        if sayi1 < 0 and not sayi2.is_integer():
-            return None, "Negatif sayının kesirli kuvveti alınamaz!"
-        return sayi1 ** sayi2, None
-    elif islem == "kok":
-        if sayi1 < 0:
-            return None, "Negatif sayının karekökü alınamaz!"
-        return math.sqrt(sayi1), None
+def calculate(num1, num2, operation):
+    if operation == "+":
+        return num1 + num2, None
+    elif operation == "-":
+        return num1 - num2, None
+    elif operation == "*":
+        return num1 * num2, None
+    elif operation in ["/", "%", "//"]:
+        if num2 == 0:
+            return None, "Cannot divide by zero!"
+        if operation == "/":
+            return num1 / num2, None
+        if operation == "%":
+            return num1 % num2, None
+        return num1 // num2, None
+    elif operation == "**":
+        if num1 < 0 and not num2.is_integer():
+            return None, "Cannot raise a negative number to a fractional power!"
+        return num1 ** num2, None
+    elif operation == "sqrt":
+        if num1 < 0:
+            return None, "Cannot take the square root of a negative number!"
+        return math.sqrt(num1), None
 
 
-st.title("🧮 Hesap Makinesi")
-st.write("Sayıları yazın, işlemi seçin ve = düğmesine basın.")
+st.title("🧮 Calculator")
+st.write("Enter the numbers, choose an operation and press =.")
 
-s1, s2, s3, s4, s5 = st.columns([3, 2, 3, 1, 3], vertical_alignment="center")
+c1, c2, c3, c4, c5 = st.columns([3, 2, 3, 1, 3], vertical_alignment="center")
 
-metin1 = s1.text_input("Birinci sayı", placeholder="8", label_visibility="collapsed")
-islem = s2.selectbox(
-    "İşlem",
-    ["+", "-", "*", "/", "**", "%", "//", "kok"],
+text1 = c1.text_input("First number", placeholder="8", label_visibility="collapsed")
+operation = c2.selectbox(
+    "Operation",
+    ["+", "-", "*", "/", "**", "%", "//", "sqrt"],
     label_visibility="collapsed"
 )
-metin2 = s3.text_input("İkinci sayı", placeholder="4", label_visibility="collapsed")
+text2 = c3.text_input("Second number", placeholder="4", label_visibility="collapsed")
 
-if s4.button("="):
+if c4.button("="):
     try:
-        sayi1 = float(metin1)
-        sayi2 = float(metin2) if islem != "kok" else 0.0
+        num1 = float(text1)
+        num2 = float(text2) if operation != "sqrt" else 0.0
     except ValueError:
-        st.error("Hata: Lütfen geçerli bir sayı girin!")
+        st.error("Error: Please enter a valid number!")
     else:
-        sonuc, hata = hesapla(sayi1, sayi2, islem)
-        if hata:
-            st.error("Hata: " + hata)
+        result, error = calculate(num1, num2, operation)
+        if error:
+            st.error("Error: " + error)
         else:
-            s5.markdown(f"## {guzel_goster(sonuc)}")
+            c5.markdown(f"## {format_number(result)}")
